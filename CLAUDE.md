@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-**Crystal Alarm** (toujours ce nom complet, jamais « Crystal » seul) : réveil Android minimaliste, en Kotlin + Jetpack Compose. Un seul réveil, pas de snooze, et un code (QR / code-barres) à scanner pour l'arrêter.
+**Alarme** (anciennement Crystal Alarm ; le paquet `com.crystal.alarm` et les noms `Crystal*` du code ne changent pas) : réveil Android minimaliste, en Kotlin + Jetpack Compose. Un seul réveil, pas de snooze, et un code (QR / code-barres) à scanner pour l'arrêter.
 
 ## Règles métier (non négociables)
 
@@ -74,7 +74,9 @@ Ces règles sont la raison d'être de l'app. Ne jamais les assouplir sans demand
 
 - Kotlin officiel, 4 espaces, virgules finales. Pas de `!!` sauf invariant évident.
 - UI 100 % Compose + Material 3, thème sombre uniquement. Couleurs et typo **uniquement** via `CrystalColors` / `CrystalType` ; réutiliser les composants de `presentation/components` (`CrystalButton`, `CrystalCard`, `InfoRow`, `ScreenHeader`…) avant d'en créer de nouveaux.
-- Style visuel : minimaliste, fond quasi noir, gros chiffres tabulaires, cartes arrondies 24dp, bouton principal blanc sur noir, accent violet/glace. Pas de surcharge.
+- Style visuel : minimaliste, fond quasi noir, gros chiffres tabulaires en Bricolage Grotesque, texte en Inter, cartes arrondies 24dp, aplats sans dégradé, bouton principal encre sur jaune. L'accueil porte l'heure dans un grand bloc jaune ; il devient sombre et le personnage (`Mascot`) s'endort quand rien ne sonnera. L'écran de sonnerie est entièrement jaune. Pas de surcharge.
+- Les dessins `ic_launcher_*`, `ic_mark` et `ic_mascot_*` sont générés par `design/generer-logos.py` du dépôt de Store, qui décrit aussi le style commun aux quatre apps (`design/README.md`). Ne pas les retoucher à la main.
+- L'utilisateur est daltonien : jamais d'information portée par la seule couleur ; la réussite est bleue, pas verte.
 - Textes : tout en français dans `res/values/strings.xml`, jamais en dur dans le code. Tutoiement.
 - État UI : `StateFlow` exposé par le ViewModel, collecté avec `collectAsStateWithLifecycle`. Événements one-shot via `Channel`.
 - Navigation type-safe (routes `@Serializable` dans `presentation/main/CrystalNavHost.kt`).
@@ -95,6 +97,10 @@ python3 tools/generate_ringtones.py  # régénère les sonneries intégrées
 ```
 
 Toolchain : JDK 17, AGP 9 (Kotlin intégré), Kotlin 2.4, KSP, compileSdk 37, minSdk 29, targetSdk 36. Versions centralisées dans `gradle/libs.versions.toml`.
+
+## Store
+
+Chaque push est construit par Store avec `crystal/build.sh` (JDK 17), puis signé et installé sur le téléphone. `crystal/icone.png` est le logo affiché par Store. Ne pas ajouter de clé de signature.
 
 ## Points d'attention Android
 

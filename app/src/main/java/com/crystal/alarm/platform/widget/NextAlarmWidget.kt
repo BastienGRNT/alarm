@@ -61,10 +61,10 @@ class NextAlarmWidget : GlanceAppWidget() {
     }
 }
 
-private val TextPrimary = Color(0xFFF4F4F6)
-private val TextSecondary = Color(0xFFC4C4CC)
-private val TextMuted = Color(0xFF8A8A94)
-private val Accent = Color(0xFFA594FF)
+private val TextPrimary = Color(0xFFF5F5F3)
+private val TextSecondary = Color(0xFFC9C9C2)
+private val TextMuted = Color(0xFFA8A8A2)
+private val Accent = Color(0xFFFFC21A)
 
 /** Below this height the widget is a single row of cells. */
 private val STRIP_MAX_HEIGHT = 100.dp

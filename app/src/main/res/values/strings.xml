@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Crystal Alarm</string>
-    <string name="app_wordmark">Crystal Alarm</string>
+    <string name="app_name">Alarme</string>
+    <string name="app_wordmark">Alarme</string>
 
     <!-- Actions -->
     <string name="action_back">Retour</string>
@@ -33,6 +33,7 @@
     <!-- Home -->
     <string name="home_next_alarm">Prochain réveil</string>
     <string name="home_no_alarm">Aucun réveil</string>
+    <string name="home_no_alarm_short">Dodo</string>
     <string name="home_alarm_disabled">Réveil désactivé</string>
     <string name="home_ringing">Ça sonne</string>
     <string name="home_tagline">Un seul réveil. Pas de snooze.\nUn code à scanner pour l\'éteindre.</string>
@@ -75,7 +76,7 @@
     <string name="settings_rescue_text">Pas de code sous la main ? Recopie un texte tiré au hasard (environ 4 lignes), puis résous un calcul simple, pendant que l\'alarme sonne.</string>
     <string name="settings_section_sleep">Objectif de sommeil</string>
     <string name="settings_sleep_text">Le widget t\'indique combien de temps il te reste avant de devoir dormir pour atteindre cette durée. En dessous, le compte à rebours passe au rouge.</string>
-    <string name="settings_footer">Crystal Alarm · v%1$s</string>
+    <string name="settings_footer">Alarme · v%1$s</string>
 
     <!-- Permissions -->
     <string name="permissions_title">Autorisations manquantes</string>

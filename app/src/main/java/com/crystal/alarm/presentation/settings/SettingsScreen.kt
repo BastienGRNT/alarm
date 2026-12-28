@@ -114,7 +114,7 @@ fun SettingsScreen(
             SectionLabel(stringResource(R.string.settings_section_history))
             CrystalCard(onClick = onOpenHistory) {
                 InfoRow(
-                    icon = painterResource(R.drawable.ic_stat_alarm),
+                    icon = painterResource(R.drawable.ic_mark),
                     title = stringResource(R.string.history_title),
                     subtitle = stringResource(R.string.settings_history_subtitle),
                     trailing = { ChevronIcon() },

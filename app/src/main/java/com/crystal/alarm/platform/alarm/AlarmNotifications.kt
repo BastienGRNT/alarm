@@ -42,7 +42,7 @@ object AlarmNotifications {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         return NotificationCompat.Builder(context, CHANNEL_RINGING)
-            .setSmallIcon(R.drawable.ic_stat_alarm)
+            .setSmallIcon(R.drawable.ic_mark)
             .setContentTitle(context.getString(R.string.notification_ringing_title))
             .setContentText(context.getString(R.string.notification_ringing_text))
             .setCategory(NotificationCompat.CATEGORY_ALARM)

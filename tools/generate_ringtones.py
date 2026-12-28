@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthesizes Crystal Alarm's built-in ringtones (pure Python, no dependency).
+"""Synthesizes Alarme's built-in ringtones (pure Python, no dependency).
 
 Each sound is a seamless loop written as 16-bit mono WAV into app/src/main/res/raw.
 Usage: python3 tools/generate_ringtones.py

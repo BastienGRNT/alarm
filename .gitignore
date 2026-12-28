@@ -12,3 +12,6 @@ build/
 *.aab
 *.jks
 *.keystore
+
+# APK du test local de Store
+/crystal-sortie/

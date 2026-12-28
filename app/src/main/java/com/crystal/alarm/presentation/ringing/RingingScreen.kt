@@ -1,5 +1,6 @@
 package com.crystal.alarm.presentation.ringing
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -10,7 +11,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -31,17 +32,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.crystal.alarm.R
+import com.crystal.alarm.presentation.components.ButtonStyle
 import com.crystal.alarm.presentation.components.FullWidthButton
+import com.crystal.alarm.presentation.components.Mascot
 import com.crystal.alarm.presentation.register.ScannerTopBar
 import com.crystal.alarm.presentation.rescue.RescueScreen
 import com.crystal.alarm.presentation.scanner.CameraPermissionGate
@@ -50,13 +53,19 @@ import com.crystal.alarm.presentation.scanner.ScanFeedback
 import com.crystal.alarm.presentation.scanner.ScannerOverlay
 import com.crystal.alarm.presentation.theme.CrystalColors
 import com.crystal.alarm.presentation.theme.CrystalType
-import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.delay
 
 @Composable
 fun RingingScreen(viewModel: RingingViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // Dark status bar icons on the yellow screen, light ones over the camera.
+    val view = LocalView.current
+    val window = LocalActivity.current?.window
+    LaunchedEffect(state.mode) {
+        window?.let { WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = state.mode == RingingMode.Ring }
+    }
 
     Box(
         Modifier
@@ -93,38 +102,19 @@ private fun RingView(codeName: String?, onScan: () -> Unit, onRescue: () -> Unit
             delay(1_000)
         }
     }
-    val transition = rememberInfiniteTransition(label = "pulse")
-    val pulse by transition.animateFloat(
-        initialValue = 0.55f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1_400, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "pulseValue",
+    val transition = rememberInfiniteTransition(label = "shake")
+    val shake by transition.animateFloat(
+        initialValue = -7f,
+        targetValue = 7f,
+        animationSpec = infiniteRepeatable(tween(110, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "shakeAngle",
     )
 
-    Box(Modifier.fillMaxSize()) {
-        // Breathing crystal glow.
-        Canvas(Modifier.fillMaxSize()) {
-            val center = Offset(size.width / 2, size.height * 0.38f)
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(CrystalColors.AccentStrong.copy(alpha = 0.55f * pulse), Color.Transparent),
-                    center = center,
-                    radius = size.width * (0.55f + 0.2f * pulse),
-                ),
-                radius = size.width * (0.55f + 0.2f * pulse),
-                center = center,
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(CrystalColors.Ice.copy(alpha = 0.25f * pulse), Color.Transparent),
-                    center = center,
-                    radius = size.width * 0.35f,
-                ),
-                radius = size.width * 0.35f,
-                center = center,
-            )
-        }
-
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(CrystalColors.Accent),
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -137,26 +127,27 @@ private fun RingView(codeName: String?, onScan: () -> Unit, onRescue: () -> Unit
             Text(
                 text = now.format(DateTimeFormatter.ofPattern("EEEE d MMMM")).replaceFirstChar { it.uppercase() },
                 style = CrystalType.Label,
-                color = CrystalColors.TextMuted,
+                color = CrystalColors.OnAccent.copy(alpha = 0.75f),
             )
             Spacer(Modifier.weight(1f))
+            Mascot(size = 176.dp, modifier = Modifier.graphicsLayer { rotationZ = shake })
             Text(
                 text = now.format(DateTimeFormatter.ofPattern("HH:mm")),
                 style = CrystalType.Hero.copy(fontSize = 112.sp, lineHeight = 116.sp),
-                color = CrystalColors.Text,
+                color = CrystalColors.OnAccent,
             )
             Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.ringing_title),
                 style = CrystalType.Title,
-                color = CrystalColors.Text,
+                color = CrystalColors.OnAccent,
             )
             Spacer(Modifier.height(6.dp))
             Text(
                 text = codeName?.let { stringResource(R.string.ringing_subtitle_named, it) }
                     ?: stringResource(R.string.ringing_subtitle),
                 style = CrystalType.Body,
-                color = CrystalColors.TextMuted,
+                color = CrystalColors.OnAccent.copy(alpha = 0.75f),
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.weight(1.3f))
@@ -164,10 +155,11 @@ private fun RingView(codeName: String?, onScan: () -> Unit, onRescue: () -> Unit
                 text = stringResource(R.string.action_scan_code),
                 icon = painterResource(R.drawable.ic_qr),
                 onClick = onScan,
+                style = ButtonStyle.OnAccent,
             )
             Spacer(Modifier.height(8.dp))
             TextButton(onClick = onRescue, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.action_no_code), style = CrystalType.Label, color = CrystalColors.TextMuted)
+                Text(stringResource(R.string.action_no_code), style = CrystalType.Label, color = CrystalColors.OnAccent.copy(alpha = 0.75f))
             }
         }
     }

@@ -135,7 +135,7 @@ fun CrystalProgress(progress: Float, modifier: Modifier = Modifier) {
                 .fillMaxWidth(progress.coerceIn(0f, 1f))
                 .height(6.dp)
                 .clip(CircleShape)
-                .background(CrystalColors.Crystal),
+                .background(CrystalColors.Accent),
         )
     }
 }

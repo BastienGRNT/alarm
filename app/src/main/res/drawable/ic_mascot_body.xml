@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par design/generer-logos.py du dépôt store. Ne pas modifier à la main. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="352"
+    android:viewportHeight="352">
+    <group
+        android:scaleX="1"
+        android:scaleY="1"
+        android:translateX="-80"
+        android:translateY="-80">
+        <path android:pathData="M112,180L172,120" android:strokeColor="#141414" android:strokeWidth="46" android:strokeLineCap="round" />
+        <path android:pathData="M340,120L400,180" android:strokeColor="#141414" android:strokeWidth="46" android:strokeLineCap="round" />
+        <path android:pathData="M176,376L150,410" android:strokeColor="#141414" android:strokeWidth="34" android:strokeLineCap="round" />
+        <path android:pathData="M336,376L362,410" android:strokeColor="#141414" android:strokeWidth="34" android:strokeLineCap="round" />
+        <path android:pathData="M124,274a132,132 0 1 0 264,0a132,132 0 1 0 -264,0Z" android:fillColor="#141414" />
+    </group>
+</vector>

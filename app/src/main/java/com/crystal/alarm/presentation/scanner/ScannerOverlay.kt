@@ -16,7 +16,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
@@ -77,14 +76,10 @@ fun ScannerOverlay(feedback: ScanFeedback, modifier: Modifier = Modifier) {
         if (feedback == ScanFeedback.Idle) {
             val y = frame.top + frame.height * sweep
             drawLine(
-                brush = Brush.horizontalGradient(
-                    listOf(Color.Transparent, CrystalColors.Accent, CrystalColors.Ice, Color.Transparent),
-                    startX = frame.left,
-                    endX = frame.right,
-                ),
+                color = CrystalColors.Accent,
                 start = Offset(frame.left + 16.dp.toPx(), y),
                 end = Offset(frame.right - 16.dp.toPx(), y),
-                strokeWidth = 2.dp.toPx(),
+                strokeWidth = 4.dp.toPx(),
                 cap = StrokeCap.Round,
             )
         }

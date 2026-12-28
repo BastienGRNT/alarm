@@ -1,25 +1,26 @@
 package com.crystal.alarm.presentation.theme
 
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
+/**
+ * Ink, paper and one bright yellow. Text on yellow is always [OnAccent].
+ * [Success] is blue on purpose: green and red are hard to tell apart for the user.
+ */
 object CrystalColors {
-    val Background = Color(0xFF09090B)
-    val Surface = Color(0xFF141417)
-    val SurfaceHigh = Color(0xFF1D1D22)
-    val Stroke = Color(0xFF2A2A31)
+    val Background = Color(0xFF141414)
+    val Surface = Color(0xFF1F1F1E)
+    val SurfaceHigh = Color(0xFF2E2E2B)
+    val Stroke = Color(0xFF363633)
 
-    val Text = Color(0xFFF4F4F6)
-    val TextMuted = Color(0xFF8A8A94)
-    val TextFaint = Color(0xFF45454D)
+    val Text = Color(0xFFF5F5F3)
+    val TextMuted = Color(0xFFA8A8A2)
+    val TextFaint = Color(0xFF6B6B65)
 
-    val Accent = Color(0xFFA594FF)
-    val AccentStrong = Color(0xFF7B61FF)
-    val Ice = Color(0xFF7DE2FC)
+    val Accent = Color(0xFFFFC21A)
+    val OnAccent = Color(0xFF141414)
+    val Ice = Color(0xFFA3BCFF)
 
-    val Danger = Color(0xFFFF5D5D)
-    val Success = Color(0xFF3DDC97)
-    val Warning = Color(0xFFFFC857)
-
-    val Crystal: Brush = Brush.linearGradient(listOf(Ice, Accent, AccentStrong))
+    val Danger = Color(0xFFFF8F85)
+    val Success = Color(0xFFA3BCFF)
+    val Warning = Color(0xFFFFC21A)
 }

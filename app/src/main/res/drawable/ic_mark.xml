@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par design/generer-logos.py du dépôt store. Ne pas modifier à la main. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="352"
+    android:viewportHeight="352">
+    <group
+        android:scaleX="1"
+        android:scaleY="1"
+        android:translateX="-80"
+        android:translateY="-80">
+        <path android:pathData="M112,180L172,120" android:strokeColor="#FFFFFFFF" android:strokeWidth="46" android:strokeLineCap="round" />
+        <path android:pathData="M340,120L400,180" android:strokeColor="#FFFFFFFF" android:strokeWidth="46" android:strokeLineCap="round" />
+        <path android:pathData="M176,376L150,410" android:strokeColor="#FFFFFFFF" android:strokeWidth="34" android:strokeLineCap="round" />
+        <path android:pathData="M336,376L362,410" android:strokeColor="#FFFFFFFF" android:strokeWidth="34" android:strokeLineCap="round" />
+        <path android:pathData="M124,274a132,132 0 1 0 264,0a132,132 0 1 0 -264,0ZM216,222H216A17,17 0 0 1 233,239V297A17,17 0 0 1 216,314H216A17,17 0 0 1 199,297V239A17,17 0 0 1 216,222ZM296,248H296A17,17 0 0 1 313,265V297A17,17 0 0 1 296,314H296A17,17 0 0 1 279,297V265A17,17 0 0 1 296,248Z" android:fillColor="#FFFFFFFF" android:fillType="evenOdd" />
+    </group>
+</vector>

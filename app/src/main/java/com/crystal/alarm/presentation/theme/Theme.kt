@@ -3,13 +3,14 @@ package com.crystal.alarm.presentation.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 
 private val CrystalColorScheme = darkColorScheme(
     primary = CrystalColors.Accent,
-    onPrimary = Color.Black,
+    onPrimary = CrystalColors.OnAccent,
     secondary = CrystalColors.Ice,
-    onSecondary = Color.Black,
+    onSecondary = CrystalColors.OnAccent,
+    secondaryContainer = CrystalColors.Accent,
+    onSecondaryContainer = CrystalColors.OnAccent,
     background = CrystalColors.Background,
     onBackground = CrystalColors.Text,
     surface = CrystalColors.Surface,

@@ -34,9 +34,9 @@ import androidx.compose.ui.unit.dp
 import com.crystal.alarm.presentation.theme.CrystalColors
 import com.crystal.alarm.presentation.theme.CrystalType
 
-enum class ButtonStyle { Primary, Secondary, Danger }
+enum class ButtonStyle { Primary, Secondary, Danger, OnAccent }
 
-/** Pill button with a springy press. Primary is white-on-black, the signature of the app. */
+/** Pill button with a springy press. Primary is ink-on-yellow; [ButtonStyle.OnAccent] is for yellow surfaces. */
 @Composable
 fun CrystalButton(
     text: String,
@@ -48,8 +48,9 @@ fun CrystalButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val (container, content) = when (style) {
-        ButtonStyle.Primary -> CrystalColors.Text to CrystalColors.Background
+        ButtonStyle.Primary -> CrystalColors.Accent to CrystalColors.OnAccent
         ButtonStyle.Secondary -> CrystalColors.SurfaceHigh to CrystalColors.Text
+        ButtonStyle.OnAccent -> CrystalColors.OnAccent to CrystalColors.Text
         ButtonStyle.Danger -> CrystalColors.Danger.copy(alpha = 0.14f) to CrystalColors.Danger
     }
     val containerColor by animateColorAsState(if (enabled) container else CrystalColors.Surface, label = "container")

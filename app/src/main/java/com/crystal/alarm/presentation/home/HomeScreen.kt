@@ -3,6 +3,7 @@ package com.crystal.alarm.presentation.home
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -12,7 +13,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,11 +20,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lock
@@ -39,15 +39,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,6 +58,7 @@ import com.crystal.alarm.presentation.components.CrystalCard
 import com.crystal.alarm.presentation.components.CrystalProgress
 import com.crystal.alarm.presentation.components.FullWidthButton
 import com.crystal.alarm.presentation.components.InfoRow
+import com.crystal.alarm.presentation.components.Mascot
 import com.crystal.alarm.presentation.components.PermissionsCard
 import com.crystal.alarm.presentation.components.pressScale
 import com.crystal.alarm.presentation.format.AlarmFormat
@@ -92,7 +92,7 @@ fun HomeScreen(
             .background(CrystalColors.Background)
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = 16.dp),
     ) {
         TopBar(onOpenSettings)
         Column(
@@ -100,9 +100,9 @@ fun HomeScreen(
                 .weight(1f)
                 .verticalScroll(rememberScrollState()),
         ) {
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(24.dp))
             Hero(ready, onEdit = onEditAlarm, onToggle = viewModel::onToggleAlarm)
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(16.dp))
             StatusCards(ready, onRegisterCode, onOpenHistory)
             Spacer(Modifier.height(24.dp))
         }
@@ -121,12 +121,13 @@ private fun TopBar(onOpenSettings: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 12.dp),
+            .padding(start = 8.dp, top = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = stringResource(R.string.app_wordmark),
-            style = CrystalType.Title.merge(TextStyle(brush = CrystalColors.Crystal)),
+            style = CrystalType.Title.copy(fontSize = 26.sp),
+            color = CrystalColors.Text,
         )
         Spacer(Modifier.weight(1f))
         CircleIconButton(
@@ -137,6 +138,7 @@ private fun TopBar(onOpenSettings: () -> Unit) {
     }
 }
 
+/** The big block: yellow when an alarm is set, dark (and the clock asleep) when nothing will ring. */
 @Composable
 private fun Hero(state: HomeUiState.Ready, onEdit: () -> Unit, onToggle: (Boolean) -> Unit) {
     val res = LocalResources.current
@@ -149,97 +151,96 @@ private fun Hero(state: HomeUiState.Ready, onEdit: () -> Unit, onToggle: (Boolea
     }
     val enabled = alarmState !is AlarmState.None
 
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = stringResource(
-                when {
-                    alarmState is AlarmState.Ringing -> R.string.home_ringing
-                    alarmState is AlarmState.Scheduled -> R.string.home_next_alarm
-                    alarmTime != null -> R.string.home_alarm_disabled
-                    else -> R.string.home_no_alarm
-                },
-            ),
-            style = CrystalType.Label,
-            color = if (alarmState is AlarmState.Ringing) CrystalColors.Danger else CrystalColors.TextMuted,
-            modifier = Modifier.weight(1f),
-        )
-        if (alarmTime != null && !state.isRinging) {
-            Switch(
-                checked = enabled,
-                onCheckedChange = onToggle,
-                // Turning off is always possible; turning on follows the creation rules.
-                enabled = enabled || (state.hasWakeCode && state.activeLock == null),
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = CrystalColors.Background,
-                    checkedTrackColor = CrystalColors.Accent,
-                    uncheckedThumbColor = CrystalColors.TextMuted,
-                    uncheckedTrackColor = CrystalColors.SurfaceHigh,
-                    uncheckedBorderColor = CrystalColors.SurfaceHigh,
-                    disabledUncheckedThumbColor = CrystalColors.TextFaint,
-                    disabledUncheckedTrackColor = CrystalColors.Surface,
-                    disabledUncheckedBorderColor = CrystalColors.Surface,
-                ),
-            )
-        }
-    }
-    Spacer(Modifier.height(4.dp))
-    val interaction = remember { MutableInteractionSource() }
-    AnimatedContent(
-        targetState = alarmTime?.let { AlarmFormat.time(it) } ?: "--:--",
-        transitionSpec = {
-            (slideInVertically { it / 3 } + fadeIn()) togetherWith (slideOutVertically { -it / 3 } + fadeOut())
-        },
-        label = "heroTime",
-        // Tapping the time opens the editor, like the "Modifier" button.
-        modifier = Modifier
-            .pressScale(interaction)
-            .clickable(
-                enabled = state.canEdit,
-                interactionSource = interaction,
-                indication = null,
-                role = Role.Button,
-                onClickLabel = stringResource(R.string.action_edit),
-                onClick = onEdit,
-            ),
-    ) { time ->
-        Text(
-            text = time,
-            style = CrystalType.Hero,
-            color = when {
-                enabled -> CrystalColors.Text
-                alarmTime != null -> CrystalColors.TextMuted
-                else -> CrystalColors.TextFaint
-            },
-        )
-    }
+    val container by animateColorAsState(if (enabled) CrystalColors.Accent else CrystalColors.SurfaceHigh, label = "heroContainer")
+    val muted = if (enabled) CrystalColors.OnAccent.copy(alpha = 0.72f) else CrystalColors.TextMuted
 
-    if (alarmState is AlarmState.Scheduled) {
-        val trigger = alarmState.alarm.triggerAt
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Pill(AlarmFormat.relativeDay(res, trigger, state.now, state.zone))
-            Spacer(Modifier.width(10.dp))
-            Text(
-                text = AlarmFormat.countdown(res, Duration.between(state.now, trigger)),
-                style = CrystalType.Body,
-                color = CrystalColors.TextMuted,
-            )
-        }
-    } else if (alarmState is AlarmState.None && alarmTime == null) {
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.home_tagline), style = CrystalType.Body, color = CrystalColors.TextMuted)
-    }
-}
-
-@Composable
-private fun Pill(text: String) {
-    Box(
+    Column(
         modifier = Modifier
-            .clip(CircleShape)
-            .background(Brush.linearGradient(listOf(CrystalColors.Accent.copy(alpha = 0.22f), CrystalColors.Ice.copy(alpha = 0.16f))))
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(32.dp))
+            .background(container)
+            .padding(start = 24.dp, top = 16.dp, end = 16.dp),
     ) {
-        Text(text, style = CrystalType.Label, color = CrystalColors.Text)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(
+                    when {
+                        alarmState is AlarmState.Ringing -> R.string.home_ringing
+                        alarmState is AlarmState.Scheduled -> R.string.home_next_alarm
+                        alarmTime != null -> R.string.home_alarm_disabled
+                        else -> R.string.home_no_alarm
+                    },
+                ),
+                style = CrystalType.Label,
+                color = muted,
+                modifier = Modifier.weight(1f),
+            )
+            if (alarmTime != null && !state.isRinging) {
+                Switch(
+                    checked = enabled,
+                    onCheckedChange = onToggle,
+                    // Turning off is always possible; turning on follows the creation rules.
+                    enabled = enabled || (state.hasWakeCode && state.activeLock == null),
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = CrystalColors.Accent,
+                        checkedTrackColor = CrystalColors.OnAccent,
+                        uncheckedThumbColor = CrystalColors.TextMuted,
+                        uncheckedTrackColor = CrystalColors.Background,
+                        uncheckedBorderColor = CrystalColors.TextFaint,
+                        disabledUncheckedThumbColor = CrystalColors.TextFaint,
+                        disabledUncheckedTrackColor = CrystalColors.Surface,
+                        disabledUncheckedBorderColor = CrystalColors.Surface,
+                    ),
+                )
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        val interaction = remember { MutableInteractionSource() }
+        AnimatedContent(
+            targetState = alarmTime?.let { AlarmFormat.time(it) } ?: stringResource(R.string.home_no_alarm_short),
+            transitionSpec = {
+                (slideInVertically { it / 3 } + fadeIn()) togetherWith (slideOutVertically { -it / 3 } + fadeOut())
+            },
+            label = "heroTime",
+            // Tapping the time opens the editor, like the "Modifier" button.
+            modifier = Modifier
+                .pressScale(interaction)
+                .clickable(
+                    enabled = state.canEdit,
+                    interactionSource = interaction,
+                    indication = null,
+                    role = Role.Button,
+                    onClickLabel = stringResource(R.string.action_edit),
+                    onClick = onEdit,
+                ),
+        ) { time ->
+            Text(
+                text = time,
+                style = CrystalType.Hero,
+                color = if (enabled) CrystalColors.OnAccent else CrystalColors.TextMuted,
+            )
+        }
+        Row(verticalAlignment = Alignment.Bottom) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (alarmState is AlarmState.Scheduled) {
+                    val trigger = alarmState.alarm.triggerAt
+                    Text(
+                        text = AlarmFormat.countdown(res, Duration.between(state.now, trigger)),
+                        style = CrystalType.Title,
+                        color = CrystalColors.OnAccent,
+                    )
+                    Text(AlarmFormat.relativeDay(res, trigger, state.now, state.zone), style = CrystalType.Label, color = muted)
+                } else if (alarmState is AlarmState.None && alarmTime == null) {
+                    Text(stringResource(R.string.home_tagline), style = CrystalType.Body, color = muted)
+                }
+            }
+            Mascot(size = 132.dp, asleep = !enabled, modifier = Modifier.offset(x = 6.dp, y = 14.dp))
+        }
     }
 }
 
@@ -293,7 +294,7 @@ private fun LastWakeUpCard(state: HomeUiState.Ready, onOpenHistory: () -> Unit) 
     if (state.dashboard.alarm is AlarmState.Ringing) return
     CrystalCard(onClick = onOpenHistory) {
         InfoRow(
-            icon = painterResource(R.drawable.ic_stat_alarm),
+            icon = painterResource(R.drawable.ic_mark),
             title = stringResource(R.string.home_last_wake_title, AlarmFormat.preciseDuration(res, last.duration)),
             subtitle = stringResource(R.string.home_last_wake_subtitle, AlarmFormat.preciseDuration(res, average)),
             tint = CrystalColors.Ice,
