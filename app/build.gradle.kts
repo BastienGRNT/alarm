@@ -22,9 +22,10 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // No R8: it silently removes classes that ML Kit, WorkManager and Room create by
+            // reflection. The app crashed at launch, then when opening the scanner, which is
+            // also what turns the alarm off. A bigger APK is worth a reliable alarm.
+            isMinifyEnabled = false
         }
     }
 

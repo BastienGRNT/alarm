@@ -76,13 +76,15 @@ import com.crystal.alarm.presentation.components.ScreenHeader
 import com.crystal.alarm.presentation.components.pressScale
 import com.crystal.alarm.presentation.theme.CrystalColors
 import com.crystal.alarm.presentation.theme.CrystalType
+import kotlinx.coroutines.Dispatchers
 
 @Composable
 fun RescueScreen(
     onBack: () -> Unit,
     viewModel: RescueViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    // Immediate: a text field fed one frame late loses letters when typing fast.
+    val state by viewModel.state.collectAsStateWithLifecycle(context = Dispatchers.Main.immediate)
 
     Column(
         Modifier

@@ -51,13 +51,15 @@ import com.crystal.alarm.presentation.scanner.ScannedCode
 import com.crystal.alarm.presentation.scanner.ScannerOverlay
 import com.crystal.alarm.presentation.theme.CrystalColors
 import com.crystal.alarm.presentation.theme.CrystalType
+import kotlinx.coroutines.Dispatchers
 
 @Composable
 fun RegisterCodeScreen(
     onDone: () -> Unit,
     viewModel: RegisterCodeViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    // Immediate: a text field fed one frame late loses letters when typing fast.
+    val state by viewModel.state.collectAsStateWithLifecycle(context = Dispatchers.Main.immediate)
     val detected = state.detected
     var torch by rememberSaveable { mutableStateOf(false) }
 

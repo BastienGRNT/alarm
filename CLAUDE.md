@@ -92,7 +92,7 @@ Ces règles sont la raison d'être de l'app. Ne jamais les assouplir sans demand
 ./gradlew :app:assembleDebug    # APK debug
 ./gradlew :app:installDebug     # installer sur l'appareil connecté
 ./gradlew :app:lintDebug        # lint Android
-./gradlew :app:assembleRelease  # build R8 (vérifie les règles proguard)
+./gradlew :app:assembleRelease  # version finale, sans R8 (voir app/build.gradle.kts) : l'essayer en entier avant de pousser
 python3 tools/generate_ringtones.py  # régénère les sonneries intégrées
 ```
 
