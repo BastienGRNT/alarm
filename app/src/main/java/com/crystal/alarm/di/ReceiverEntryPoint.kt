@@ -1,6 +1,8 @@
 package com.crystal.alarm.di
 
 import android.content.Context
+import com.crystal.alarm.domain.usecase.EnableAlarmUseCase
+import com.crystal.alarm.domain.usecase.ObserveWakeUpStatsUseCase
 import com.crystal.alarm.domain.usecase.RestoreAlarmUseCase
 import com.crystal.alarm.platform.widget.WidgetUpdater
 import dagger.hilt.EntryPoint
@@ -14,6 +16,8 @@ import kotlinx.coroutines.CoroutineScope
 @InstallIn(SingletonComponent::class)
 interface ReceiverEntryPoint {
     fun restoreAlarm(): RestoreAlarmUseCase
+    fun enableAlarm(): EnableAlarmUseCase
+    fun observeWakeUpStats(): ObserveWakeUpStatsUseCase
     fun widgetUpdater(): WidgetUpdater
 
     @ApplicationScope

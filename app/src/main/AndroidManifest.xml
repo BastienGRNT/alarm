@@ -85,6 +85,18 @@
         </receiver>
 
         <receiver
+            android:name=".platform.widget.WakeUpWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_mornings_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/wake_up_widget_info" />
+        </receiver>
+
+        <receiver
             android:name=".platform.widget.WidgetTickReceiver"
             android:exported="false" />
     </application>

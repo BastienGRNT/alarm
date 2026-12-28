@@ -8,6 +8,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -31,7 +32,7 @@ import kotlinx.serialization.Serializable
 private const val DURATION = 320
 
 @Composable
-fun CrystalNavHost() {
+fun CrystalNavHost(shortcut: Shortcut?, onShortcutOpened: () -> Unit) {
     val navController = rememberNavController()
     NavHost(
         navController = navController,
@@ -72,5 +73,13 @@ fun CrystalNavHost() {
         composable<RegisterCodeRoute> {
             RegisterCodeScreen(onDone = { navController.popBackStack() })
         }
+    }
+    LaunchedEffect(shortcut) {
+        if (shortcut == null) return@LaunchedEffect
+        navController.navigate(shortcut.route) {
+            popUpTo<HomeRoute>()
+            launchSingleTop = true
+        }
+        onShortcutOpened()
     }
 }

@@ -1,14 +1,20 @@
 package com.crystal.alarm.platform.widget
 
 import android.content.Context
+import android.os.Build
+import androidx.core.content.edit
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
+import androidx.glance.appwidget.updateAll
+import com.crystal.alarm.BuildConfig
 import com.crystal.alarm.di.ApplicationScope
 import com.crystal.alarm.domain.port.TimeSource
 import com.crystal.alarm.domain.usecase.Dashboard
 import com.crystal.alarm.domain.usecase.ObserveDashboardUseCase
+import com.crystal.alarm.domain.usecase.ObserveWakeUpStatsUseCase
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -16,11 +22,14 @@ import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
+private const val PREVIEWS = "previews"
+
 /** Pushes the dashboard state to every placed widget, and keeps the minute ticker in sync. */
 @Singleton
 class WidgetUpdater @Inject constructor(
     @ApplicationContext private val context: Context,
     private val observeDashboard: ObserveDashboardUseCase,
+    private val observeWakeUpStats: ObserveWakeUpStatsUseCase,
     private val timeSource: TimeSource,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
@@ -29,6 +38,20 @@ class WidgetUpdater @Inject constructor(
     /** Called once per process: any state change made by the app is reflected on the widget. */
     fun startSync() {
         scope.launch { observeDashboard().collect { refresh(it) } }
+        scope.launch { observeWakeUpStats().distinctUntilChanged().collect { WakeUpWidget().updateAll(context) } }
+        scope.launch { publishPreviews() }
+    }
+
+    /** Shows the real widgets in the picker. Once per version: Android limits how often this can be called. */
+    private suspend fun publishPreviews() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+        val memory = context.getSharedPreferences("widgets", Context.MODE_PRIVATE)
+        if (memory.getInt(PREVIEWS, 0) == BuildConfig.VERSION_CODE) return
+        val manager = GlanceAppWidgetManager(context)
+        val results = listOf(NextAlarmWidgetReceiver::class, WakeUpWidgetReceiver::class).map { manager.setWidgetPreviews(it) }
+        if (results.all { it == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS }) {
+            memory.edit { putInt(PREVIEWS, BuildConfig.VERSION_CODE) }
+        }
     }
 
     suspend fun refresh() = refresh(observeDashboard().first())

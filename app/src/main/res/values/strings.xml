@@ -75,7 +75,7 @@
     <string name="settings_lock_locked">Modifiable dans %1$s</string>
     <string name="settings_rescue_text">Pas de code sous la main ? Recopie un texte tiré au hasard (environ 4 lignes), puis résous un calcul simple, pendant que l\'alarme sonne.</string>
     <string name="settings_section_sleep">Objectif de sommeil</string>
-    <string name="settings_sleep_text">Le widget t\'indique combien de temps il te reste avant de devoir dormir pour atteindre cette durée. En dessous, le compte à rebours passe au rouge.</string>
+    <string name="settings_sleep_text">Le widget t\'indique combien de temps il te reste avant de devoir dormir pour atteindre cette durée. En dessous, la lune du widget te prévient et passe au rouge.</string>
     <string name="settings_footer">Alarme · v%1$s</string>
 
     <!-- Permissions -->
@@ -203,16 +203,24 @@
     <!-- Widget -->
     <string name="widget_name">Prochain réveil</string>
     <string name="widget_description">Le temps restant avant ton réveil, l\'heure du coucher et le verrou.</string>
-    <string name="widget_label_next">SONNE DANS</string>
-    <string name="widget_label_ringing">RÉVEIL</string>
-    <string name="widget_label_none">AUCUN RÉVEIL</string>
-    <string name="widget_label_disabled">DÉSACTIVÉ</string>
+    <string name="widget_label_next">Sonne dans</string>
+    <string name="widget_label_ringing">Réveil</string>
+    <string name="widget_label_none">Aucun réveil</string>
+    <string name="widget_label_disabled">Désactivé</string>
     <string name="widget_ringing">Ça sonne</string>
     <string name="widget_scheduled">%1$s · %2$s</string>
-    <string name="widget_disabled_hint">Touche pour l\'activer</string>
-    <string name="widget_none_hint">Touche pour en programmer un</string>
+    <string name="widget_none_hint">Rien ne va sonner</string>
     <string name="widget_bedtime">Au lit dans %1$s</string>
-    <string name="widget_bedtime_late">Moins de %1$s de sommeil</string>
+    <string name="widget_bedtime_late">Moins de %1$s</string>
     <string name="widget_bedtime_late_short">&lt; %1$s</string>
     <string name="widget_lock">Verrou %1$s</string>
+    <string name="widget_action_enable">Remettre %1$s</string>
+    <string name="widget_action_create">Régler un réveil</string>
+    <string name="widget_action_register">Ajouter un code</string>
+    <string name="widget_action_stop">Éteindre</string>
+    <string name="widget_mornings_name">Mes matins</string>
+    <string name="widget_mornings_description">Le temps que tu mets à éteindre ton réveil, sur les 7 derniers matins.</string>
+    <string name="widget_mornings_label">Éteint en</string>
+    <string name="widget_mornings_average">%1$s en moyenne</string>
+    <string name="widget_mornings_empty">Tes matins s\'afficheront ici</string>
 </resources>

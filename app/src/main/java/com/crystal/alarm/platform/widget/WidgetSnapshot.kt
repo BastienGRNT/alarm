@@ -16,6 +16,9 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 
+/** The one thing worth doing from the widget when no alarm is set, or while it rings. */
+enum class WidgetAction { Enable, Create, RegisterCode, Stop }
+
 /** Pre-formatted texts stored in the Glance widget state. */
 data class WidgetSnapshot(
     val label: String,
@@ -34,6 +37,10 @@ data class WidgetSnapshot(
     val lock: String? = null,
     /** "23 min", next to a lock icon in narrow layouts. */
     val lockShort: String? = null,
+    val action: WidgetAction? = null,
+    val actionText: String? = null,
+    /** Same conditions as the app: touching the widget opens the editor. */
+    val editable: Boolean = false,
 ) {
     fun writeTo(prefs: MutablePreferences) {
         prefs[KEY_LABEL] = label
@@ -45,6 +52,9 @@ data class WidgetSnapshot(
         prefs.putOrRemove(KEY_BEDTIME_SHORT, bedtimeShort)
         prefs.putOrRemove(KEY_LOCK, lock)
         prefs.putOrRemove(KEY_LOCK_SHORT, lockShort)
+        prefs.putOrRemove(KEY_ACTION, action?.name)
+        prefs.putOrRemove(KEY_ACTION_TEXT, actionText)
+        prefs[KEY_EDITABLE] = editable
     }
 
     companion object {
@@ -57,14 +67,16 @@ data class WidgetSnapshot(
         private val KEY_BEDTIME_SHORT = stringPreferencesKey("bedtime_short")
         private val KEY_LOCK = stringPreferencesKey("lock")
         private val KEY_LOCK_SHORT = stringPreferencesKey("lock_short")
-        private const val NO_TIME = "--:--"
+        private val KEY_ACTION = stringPreferencesKey("action")
+        private val KEY_ACTION_TEXT = stringPreferencesKey("action_text")
+        private val KEY_EDITABLE = booleanPreferencesKey("editable")
 
         /** Further than this, "go to bed in 40 h" is noise: the bedtime line is hidden. */
         private val BEDTIME_HORIZON: Duration = Duration.ofHours(24)
 
         fun read(prefs: Preferences) = WidgetSnapshot(
             label = prefs[KEY_LABEL].orEmpty(),
-            time = prefs[KEY_TIME] ?: NO_TIME,
+            time = prefs[KEY_TIME].orEmpty(),
             subtitle = prefs[KEY_SUBTITLE].orEmpty(),
             highlighted = prefs[KEY_HIGHLIGHTED] ?: false,
             needsTicking = false,
@@ -73,6 +85,9 @@ data class WidgetSnapshot(
             bedtimeShort = prefs[KEY_BEDTIME_SHORT],
             lock = prefs[KEY_LOCK],
             lockShort = prefs[KEY_LOCK_SHORT],
+            action = WidgetAction.entries.find { it.name == prefs[KEY_ACTION] },
+            actionText = prefs[KEY_ACTION_TEXT],
+            editable = prefs[KEY_EDITABLE] ?: false,
         )
 
         fun from(context: Context, dashboard: Dashboard, now: Instant, zone: ZoneId): WidgetSnapshot {
@@ -86,6 +101,8 @@ data class WidgetSnapshot(
                     subtitle = AlarmFormat.time(state.alarm.time),
                     highlighted = true,
                     needsTicking = false,
+                    action = WidgetAction.Stop,
+                    actionText = res.getString(R.string.widget_action_stop),
                 )
                 // The countdown is the hero: "in how long do I get to sleep".
                 is AlarmState.Scheduled -> {
@@ -117,19 +134,48 @@ data class WidgetSnapshot(
                         },
                         lock = lockLeft?.let { res.getString(R.string.widget_lock, it) },
                         lockShort = lockLeft,
+                        editable = lock == null,
                     )
                 }
-                // Nothing active: "--:--", whether disabled or never set up. The time only shows when enabled.
-                is AlarmState.None -> WidgetSnapshot(
-                    label = res.getString(if (dashboard.isDisabled) R.string.widget_label_disabled else R.string.widget_label_none),
-                    time = NO_TIME,
-                    subtitle = res.getString(if (dashboard.isDisabled) R.string.widget_disabled_hint else R.string.widget_none_hint),
-                    highlighted = false,
-                    needsTicking = lock != null,
-                    lock = lockLeft?.let { res.getString(R.string.widget_lock, it) },
-                    lockShort = lockLeft,
-                )
+                // Nothing active: the clock sleeps, whether disabled or never set up. The last time only shows on the button.
+                is AlarmState.None -> {
+                    val lastTime = dashboard.lastTime
+                    val (action, actionText) = when {
+                        lock != null -> null to null
+                        dashboard.settings.activeWakeCode == null ->
+                            WidgetAction.RegisterCode to res.getString(R.string.widget_action_register)
+                        lastTime != null -> WidgetAction.Enable to res.getString(R.string.widget_action_enable, AlarmFormat.time(lastTime))
+                        else -> WidgetAction.Create to res.getString(R.string.widget_action_create)
+                    }
+                    WidgetSnapshot(
+                        label = res.getString(if (dashboard.isDisabled) R.string.widget_label_disabled else R.string.widget_label_none),
+                        time = res.getString(R.string.home_no_alarm_short),
+                        subtitle = res.getString(R.string.widget_none_hint),
+                        highlighted = false,
+                        needsTicking = lock != null,
+                        lock = lockLeft?.let { res.getString(R.string.widget_lock, it) },
+                        lockShort = lockLeft,
+                        action = action,
+                        actionText = actionText,
+                        editable = lock == null && dashboard.settings.activeWakeCode != null,
+                    )
+                }
             }
+        }
+
+        /** A quiet evening, for the widget picker. */
+        fun example(context: Context): WidgetSnapshot {
+            val res = context.resources
+            return WidgetSnapshot(
+                label = res.getString(R.string.widget_label_next),
+                time = AlarmFormat.compactCountdown(res, Duration.ofMinutes(541)),
+                subtitle = res.getString(R.string.widget_scheduled, "07:00", res.getString(R.string.day_tomorrow)),
+                highlighted = true,
+                needsTicking = false,
+                bedtime = res.getString(R.string.widget_bedtime, AlarmFormat.shortDuration(res, Duration.ofMinutes(91))),
+                bedtimeShort = AlarmFormat.shortDuration(res, Duration.ofMinutes(91)),
+                editable = true,
+            )
         }
 
         private fun <T> MutablePreferences.putOrRemove(key: Preferences.Key<T>, value: T?) {
